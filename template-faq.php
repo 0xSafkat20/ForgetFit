@@ -52,7 +52,17 @@ $faq_groups = array(
 			<div class="section-heading"><div><span class="eyebrow"><?php esc_html_e( 'Beginner guides', 'forgetfit' ); ?></span><h2><?php esc_html_e( 'Build confidence one step at a time.', 'forgetfit' ); ?></h2></div><p><?php esc_html_e( 'Five practical guides for starting well, learning the basics, and building a routine that lasts.', 'forgetfit' ); ?></p></div>
 			<div class="blog-plan">
 				<?php foreach ( forgetfit_starter_blog_posts() as $index => $article ) : ?>
-					<?php $article_post = get_page_by_path( $article['slug'], OBJECT, 'post' ); ?>
+					<?php
+					$article_posts = get_posts(
+						array(
+							'name'        => $article['slug'],
+							'post_type'   => 'post',
+							'post_status' => 'publish',
+							'numberposts' => 1,
+						)
+					);
+					$article_post = $article_posts ? $article_posts[0] : null;
+					?>
 					<article><span><?php printf( esc_html__( 'Guide %02d', 'forgetfit' ), (int) $index + 1 ); ?></span><h3><?php echo esc_html( $article['title'] ); ?></h3><p><?php echo esc_html( $article['excerpt'] ); ?></p><a class="quiet-link" href="<?php echo esc_url( $article_post ? get_permalink( $article_post ) : forgetfit_page_url( 'blog' ) ); ?>"><?php esc_html_e( 'Read guide', 'forgetfit' ); ?> →</a></article>
 				<?php endforeach; ?>
 			</div>

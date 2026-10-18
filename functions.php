@@ -1,7 +1,7 @@
 <?php
 /** ForgetFit theme functions. @package ForgetFit */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
-define( 'FORGETFIT_VERSION', '3.6.0' );
+define( 'FORGETFIT_VERSION', '3.6.1' );
 
 require_once get_template_directory() . '/inc/starter-content.php';
 
@@ -132,10 +132,6 @@ function forgetfit_maybe_create_essential_pages() {
 				$created = true;
 			}
 		} else {
-			if ( 'publish' !== $page->post_status ) {
-				wp_update_post( array( 'ID' => $page->ID, 'post_status' => 'publish' ) );
-				$page = get_post( $page->ID );
-			}
 			if ( $details[1] && in_array( get_page_template_slug( $page->ID ), array( '', 'default' ), true ) ) {
 				update_post_meta( $page->ID, '_wp_page_template', $details[1] );
 			}
@@ -259,10 +255,6 @@ function forgetfit_process_trial_request() {
 		return new WP_Error( 'security', __( 'Your form session expired. Refresh the page and try again.', 'forgetfit' ), array( 'status' => 403 ) );
 	}
 
-	if ( forgetfit_trial_rate_limited( 'attempts', 6, 15 * MINUTE_IN_SECONDS ) ) {
-		return new WP_Error( 'rate_limited', __( 'Too many requests were sent. Please wait 15 minutes and try again.', 'forgetfit' ), array( 'status' => 429 ) );
-	}
-
 	$honeypot = isset( $_POST['trial_company'] ) ? sanitize_text_field( wp_unslash( $_POST['trial_company'] ) ) : '';
 	if ( $honeypot ) {
 		return array( 'message' => __( 'Thanks! Your request is on its way. Check your email for the next steps.', 'forgetfit' ) );
@@ -271,7 +263,15 @@ function forgetfit_process_trial_request() {
 	$started = isset( $_POST['trial_started'] ) ? absint( $_POST['trial_started'] ) : 0;
 	$elapsed = time() - $started;
 	if ( ! $started || $elapsed < 3 || $elapsed > 2 * HOUR_IN_SECONDS ) {
-		return new WP_Error( 'timing', __( 'Please wait a moment, then submit the form again.', 'forgetfit' ), array( 'status' => 422 ) );
+		return new WP_Error(
+			'timing',
+			__( 'Your form session was refreshed. Please wait three seconds, then submit again.', 'forgetfit' ),
+			array( 'status' => 422, 'started_at' => time() )
+		);
+	}
+
+	if ( forgetfit_trial_rate_limited( 'attempts', 6, 15 * MINUTE_IN_SECONDS ) ) {
+		return new WP_Error( 'rate_limited', __( 'Too many requests were sent. Please wait 15 minutes and try again.', 'forgetfit' ), array( 'status' => 429 ) );
 	}
 
 	$name       = isset( $_POST['trial_name'] ) ? sanitize_text_field( wp_unslash( $_POST['trial_name'] ) ) : '';
@@ -420,6 +420,7 @@ function forgetfit_handle_trial_ajax() {
 			array(
 				'message' => $result->get_error_message(),
 				'field'   => is_array( $data ) && isset( $data['field'] ) ? $data['field'] : '',
+				'startedAt' => is_array( $data ) && isset( $data['started_at'] ) ? absint( $data['started_at'] ) : 0,
 			),
 			is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 400
 		);

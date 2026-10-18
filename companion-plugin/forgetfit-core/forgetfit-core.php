@@ -3,7 +3,7 @@
  * Plugin Name: ForgetFit Core
  * Plugin URI:  https://github.com/0xSafkat20/ForgetFit
  * Description: Operational data, permissions, dashboards, and workflows for the ForgetFit gym platform.
- * Version:     0.2.0
+ * Version:     0.2.1
  * Author:      Safkat Khan
  * License:     GPL-2.0-or-later
  * Text Domain: forgetfit-core
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'FORGETFIT_CORE_VERSION', '0.2.0' );
+define( 'FORGETFIT_CORE_VERSION', '0.2.1' );
 define( 'FORGETFIT_CORE_SCHEMA_VERSION', '1.2.0' );
 define( 'FORGETFIT_CORE_FILE', __FILE__ );
 define( 'FORGETFIT_CORE_PATH', plugin_dir_path( __FILE__ ) );

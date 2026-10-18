@@ -68,22 +68,36 @@ final class Admin_Leads {
 	public static function handle_export() {
 		self::authorize();
 		check_admin_referer( 'ff_export_leads' );
-		$filters = self::request_filters();
-		$filters['page'] = 1;
-		$filters['per_page'] = 5000;
-		$result = Lead_Repository::query( $filters );
-		Audit_Log::record( 'leads_exported', 'lead_export', 0, array( 'filters' => $filters, 'row_count' => $result['total'] ), get_current_user_id() );
+		$filters       = self::request_filters();
+		$audit_filters = $filters;
+		unset( $audit_filters['page'], $audit_filters['per_page'] );
+		/** This filter allows integrations and automated tests to tune export batch memory use. */
+		$batch_size          = (int) apply_filters( 'forgetfit_core_lead_export_batch_size', 5000 );
+		$filters['page']     = 1;
+		$filters['per_page'] = max( 1, min( 5000, $batch_size ) );
+		$result              = Lead_Repository::query( $filters );
+		$matched_total       = $result['total'];
+		$written             = 0;
 
 		nocache_headers();
 		header( 'Content-Type: text/csv; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename=forgetfit-leads-' . gmdate( 'Y-m-d' ) . '.csv' );
 		$output = fopen( 'php://output', 'w' );
 		fputcsv( $output, array( 'ID', 'Name', 'Email', 'Phone', 'Status', 'Preferred visit', 'Preferred time', 'Fitness goal', 'Experience', 'Source', 'Consent UTC', 'Created UTC' ) );
-		foreach ( $result['items'] as $lead ) {
-			$row = array( $lead->id, $lead->name, $lead->email, $lead->phone, $lead->status, $lead->preferred_visit, $lead->preferred_time, $lead->fitness_goal, $lead->experience_level, $lead->source, $lead->consent_at, $lead->created_at );
-			fputcsv( $output, array_map( array( __CLASS__, 'csv_cell' ), $row ) );
-		}
+		do {
+			foreach ( $result['items'] as $lead ) {
+				$row = array( $lead->id, $lead->name, $lead->email, $lead->phone, $lead->status, $lead->preferred_visit, $lead->preferred_time, $lead->fitness_goal, $lead->experience_level, $lead->source, $lead->consent_at, $lead->created_at );
+				fputcsv( $output, array_map( array( __CLASS__, 'csv_cell' ), $row ) );
+				++$written;
+			}
+			if ( $filters['page'] >= $result['pages'] ) {
+				break;
+			}
+			++$filters['page'];
+			$result = Lead_Repository::query( $filters );
+		} while ( $result['items'] );
 		fclose( $output );
+		Audit_Log::record( 'leads_exported', 'lead_export', 0, array( 'filters' => $audit_filters, 'row_count' => $written, 'matched_total' => $matched_total ), get_current_user_id() );
 		exit;
 	}
 

@@ -102,6 +102,9 @@
 					const message = payload && payload.data && payload.data.message
 						? payload.data.message
 						: settings.networkError;
+					if (started && payload && payload.data && payload.data.startedAt) {
+						started.value = String(payload.data.startedAt);
+					}
 					showStatus(message, 'error');
 					if (payload && payload.data && payload.data.field) {
 						const field = form.elements.namedItem(payload.data.field);
