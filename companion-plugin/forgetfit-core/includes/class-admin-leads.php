@@ -117,6 +117,7 @@ final class Admin_Leads {
 		);
 		?>
 		<div class="wrap ff-core-admin ff-leads">
+			<?php Admin_Foundation::navigation( 'forgetfit-leads' ); ?>
 			<div class="ff-admin-title">
 				<div><p class="ff-core-eyebrow"><?php esc_html_e( 'Visitor pipeline', 'forgetfit-core' ); ?></p><h1><?php esc_html_e( 'Leads', 'forgetfit-core' ); ?></h1><p><?php esc_html_e( 'Follow every free-pass enquiry from first contact to membership.', 'forgetfit-core' ); ?></p></div>
 				<a class="button" href="<?php echo esc_url( $export_url ); ?>"><?php esc_html_e( 'Export filtered CSV', 'forgetfit-core' ); ?></a>
@@ -170,9 +171,13 @@ final class Admin_Leads {
 		$staff    = get_users( array( 'role__in' => array( 'administrator', 'forgetfit_manager' ), 'orderby' => 'display_name', 'order' => 'ASC' ) );
 		?>
 		<div class="wrap ff-core-admin ff-lead-detail">
+			<?php Admin_Foundation::navigation( 'forgetfit-leads' ); ?>
 			<a class="ff-back-link" href="<?php echo esc_url( admin_url( 'admin.php?page=forgetfit-leads' ) ); ?>">← <?php esc_html_e( 'Back to leads', 'forgetfit-core' ); ?></a>
 			<div class="ff-admin-title"><div><p class="ff-core-eyebrow"><?php echo esc_html( sprintf( __( 'Lead #%d', 'forgetfit-core' ), $lead->id ) ); ?></p><h1><?php echo esc_html( $lead->name ); ?></h1><p><?php echo esc_html( sprintf( __( 'Received %s', 'forgetfit-core' ), self::format_date( $lead->created_at, true ) ) ); ?></p></div><span class="ff-status ff-status--<?php echo esc_attr( $lead->status ); ?>"><?php echo esc_html( $statuses[ $lead->status ] ); ?></span></div>
 			<?php self::notice(); ?>
+			<?php if ( current_user_can( 'ff_manage_members' ) ) : ?>
+			<p><a class="button button-primary" href="<?php echo esc_url( Admin_Operations::url( 'members', array( 'lead_id' => $lead->id ) ) ); ?>">Convert to member</a></p>
+			<?php endif; ?>
 			<div class="ff-detail-grid">
 				<div class="ff-detail-main">
 					<section class="ff-core-panel ff-contact-card">

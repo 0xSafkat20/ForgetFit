@@ -46,8 +46,10 @@ final class Plugin {
 			update_option( 'forgetfit_core_version', FORGETFIT_CORE_VERSION, false );
 		}
 
+		Admin_Foundation::register();
+		Admin_Operations::register();
+		Member_Portal::register();
 		if ( is_admin() ) {
-			Admin_Foundation::register();
 			Admin_Leads::register();
 			Admin_Plans::register();
 		}

@@ -45,6 +45,7 @@ final class Admin_Plans {
 		}
 		?>
 		<div class="wrap ff-core-admin ff-plans-admin">
+			<?php Admin_Foundation::navigation( 'forgetfit-plans' ); ?>
 			<div class="ff-admin-title"><div><p class="ff-core-eyebrow"><?php esc_html_e( 'Offer management', 'forgetfit-core' ); ?></p><h1><?php esc_html_e( 'Membership plans', 'forgetfit-core' ); ?></h1><p><?php esc_html_e( 'Control the prices and benefits shown on the public membership cards.', 'forgetfit-core' ); ?></p></div><a class="button button-primary" href="<?php echo esc_url( admin_url( 'admin.php?page=forgetfit-plans#plan-editor' ) ); ?>"><?php esc_html_e( 'Add plan', 'forgetfit-core' ); ?></a></div>
 			<?php self::notice(); ?>
 			<div class="ff-plans-layout">

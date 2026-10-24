@@ -26,6 +26,7 @@ final class Schema {
 			'leads'        => $wpdb->prefix . 'ff_leads',
 			'lead_notes'   => $wpdb->prefix . 'ff_lead_notes',
 			'plans'        => $wpdb->prefix . 'ff_plans',
+			'payments'     => $wpdb->prefix . 'ff_payments',
 			'memberships'  => $wpdb->prefix . 'ff_memberships',
 			'sessions'     => $wpdb->prefix . 'ff_sessions',
 			'bookings'     => $wpdb->prefix . 'ff_bookings',
@@ -112,6 +113,8 @@ final class Schema {
 			user_id bigint(20) unsigned NOT NULL,
 			plan_id bigint(20) unsigned NOT NULL,
 			status varchar(30) NOT NULL DEFAULT 'pending',
+			agreed_amount_minor bigint(20) unsigned NULL,
+			currency char(3) NOT NULL DEFAULT 'USD',
 			starts_at datetime NULL,
 			expires_at datetime NULL,
 			cancelled_at datetime NULL,
@@ -204,6 +207,22 @@ final class Schema {
 			KEY created_at (created_at)
 		) $charset_collate;";
 
+		$sql[] = "CREATE TABLE {$tables['payments']} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			membership_id bigint(20) unsigned NOT NULL,
+			amount_minor bigint(20) unsigned NOT NULL,
+			currency char(3) NOT NULL,
+			method varchar(30) NOT NULL,
+			reference varchar(190) NOT NULL DEFAULT '',
+			request_token char(36) NOT NULL,
+			recorded_by bigint(20) unsigned NOT NULL,
+			paid_at datetime NOT NULL,
+			voided_at datetime NULL,
+			void_reason varchar(500) NOT NULL DEFAULT '',
+			PRIMARY KEY  (id),
+			UNIQUE KEY request_token (request_token),
+			KEY membership_id (membership_id)
+		) $charset_collate;";
 		foreach ( $sql as $statement ) {
 			dbDelta( $statement );
 		}
@@ -233,6 +252,10 @@ final class Schema {
 		global $wpdb;
 
 		$required = array(
+			$tables['memberships'] => array(
+				'agreed_amount_minor' => 'agreed_amount_minor bigint(20) unsigned NULL AFTER status',
+				'currency' => "currency char(3) NOT NULL DEFAULT 'USD' AFTER agreed_amount_minor",
+			),
 			$tables['leads'] => array(
 				'request_token'   => 'request_token char(36) NULL AFTER id',
 				'preferred_time'  => "preferred_time varchar(30) NOT NULL DEFAULT '' AFTER preferred_visit",
@@ -267,6 +290,7 @@ final class Schema {
 		$required = array(
 			$tables['leads'] => array( 'request_token', 'preferred_time', 'privacy_version' ),
 			$tables['plans'] => array( 'eyebrow' ),
+			$tables['memberships'] => array( 'agreed_amount_minor', 'currency' ),
 		);
 		foreach ( $required as $table => $columns ) {
 			$existing = $wpdb->get_col( "SHOW COLUMNS FROM {$table}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared

@@ -3,7 +3,7 @@
  * Plugin Name: ForgetFit Core
  * Plugin URI:  https://github.com/0xSafkat20/ForgetFit
  * Description: Operational data, permissions, dashboards, and workflows for the ForgetFit gym platform.
- * Version:     0.2.1
+ * Version:     0.3.0
  * Author:      Safkat Khan
  * License:     GPL-2.0-or-later
  * Text Domain: forgetfit-core
@@ -19,8 +19,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'FORGETFIT_CORE_VERSION', '0.2.1' );
-define( 'FORGETFIT_CORE_SCHEMA_VERSION', '1.2.0' );
+define( 'FORGETFIT_CORE_VERSION', '0.3.0' );
+define( 'FORGETFIT_CORE_SCHEMA_VERSION', '1.3.0' );
 define( 'FORGETFIT_CORE_FILE', __FILE__ );
 define( 'FORGETFIT_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'FORGETFIT_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -35,6 +35,9 @@ require_once FORGETFIT_CORE_PATH . 'includes/class-activator.php';
 require_once FORGETFIT_CORE_PATH . 'includes/class-admin-foundation.php';
 require_once FORGETFIT_CORE_PATH . 'includes/class-admin-leads.php';
 require_once FORGETFIT_CORE_PATH . 'includes/class-admin-plans.php';
+require_once FORGETFIT_CORE_PATH . 'includes/class-operations.php';
+require_once FORGETFIT_CORE_PATH . 'includes/class-admin-operations.php';
+require_once FORGETFIT_CORE_PATH . 'includes/class-member-portal.php';
 require_once FORGETFIT_CORE_PATH . 'includes/class-plugin.php';
 
 register_activation_hook( __FILE__, array( Activator::class, 'activate' ) );

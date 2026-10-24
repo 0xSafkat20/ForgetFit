@@ -24,6 +24,7 @@ $table_suffixes = array(
 	'ff_checkins',
 	'ff_progress',
 	'ff_audit_log',
+	'ff_payments',
 	'ff_memberships',
 	'ff_sessions',
 	'ff_leads',
@@ -48,6 +49,7 @@ $capabilities = array(
 	'ff_manage_leads',
 	'ff_manage_members',
 	'ff_manage_plans',
+	'ff_manage_payments',
 	'ff_manage_schedule',
 	'ff_manage_attendance',
 	'ff_view_reports',
@@ -70,3 +72,5 @@ delete_option( 'forgetfit_core_version' );
 delete_option( 'forgetfit_core_activated_at' );
 delete_option( 'forgetfit_core_schema_version' );
 delete_option( 'forgetfit_core_roles_version' );
+
+delete_option( 'forgetfit_member_page_id' );

@@ -57,7 +57,11 @@ if ( $announcement ) :
 		</nav>
 
 		<div class="header-actions">
-			<a class="text-link" href="<?php echo esc_url( forgetfit_page_url( 'about' ) ); ?>"><?php esc_html_e( 'Tour the club', 'forgetfit' ); ?></a>
+			<?php if ( class_exists( '\ForgetFit\Core\Member_Portal' ) ) : ?>
+				<a class="text-link" href="<?php echo esc_url( current_user_can( 'ff_view_reports' ) ? admin_url( 'admin.php?page=forgetfit' ) : \ForgetFit\Core\Member_Portal::url() ); ?>"><?php echo esc_html( current_user_can( 'ff_view_reports' ) ? __( 'Admin dashboard', 'forgetfit' ) : ( is_user_logged_in() ? __( 'My dashboard', 'forgetfit' ) : __( 'Member login', 'forgetfit' ) ) ); ?></a>
+			<?php else : ?>
+				<a class="text-link" href="<?php echo esc_url( forgetfit_page_url( 'about' ) ); ?>"><?php esc_html_e( 'Tour the club', 'forgetfit' ); ?></a>
+			<?php endif; ?>
 			<a class="btn btn--small" href="<?php echo esc_url( forgetfit_page_url( 'contact' ) ); ?>">
 				<?php echo esc_html( get_theme_mod( 'forgetfit_cta_label', __( 'Get a free pass', 'forgetfit' ) ) ); ?>
 				<span aria-hidden="true">→</span>

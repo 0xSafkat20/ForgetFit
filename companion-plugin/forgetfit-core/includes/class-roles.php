@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class Roles {
-	const VERSION = '1.0.0';
+	const VERSION = '1.1.0';
 	const OPTION  = 'forgetfit_core_roles_version';
 
 	/**
@@ -34,6 +34,7 @@ final class Roles {
 			'ff_manage_leads',
 			'ff_manage_members',
 			'ff_manage_plans',
+			'ff_manage_payments',
 			'ff_manage_schedule',
 			'ff_manage_attendance',
 			'ff_view_reports',
