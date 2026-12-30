@@ -354,3 +354,36 @@ Created by **Safkat Khan**.
 - [LinkedIn](https://linkedin.com/in/0xsafkat20/)
 
 Licensed under GPLv2 or later, as declared in the theme/plugin metadata.
+
+
+## Architecture at a Glance
+
+```mermaid
+flowchart LR
+    Visitor[Public visitor] --> Theme[ForgetFit WordPress theme<br/>public website]
+    Staff[Staff] --> Core[ForgetFit Core plugin<br/>staff dashboard]
+    Member[Member] --> Portal[Member portal]
+    Portal --> Core
+    Theme --> WP[WordPress]
+    Core --> WP
+    WP --> DB[(MySQL / MariaDB<br/>club records, schema 1.3.0)]
+```
+
+The theme owns presentation; the Core companion plugin owns club data and staff/member workflows, so either side can evolve without rewriting the other.
+
+## Why This Project
+
+Most gym websites are brochure pages. ForgetFit explores the other half: the day-to-day operations behind the brochure — members, plans, payments, attendance, classes, and trainer assignments — inside the WordPress stack many small clubs already use, instead of forcing a separate SaaS tool.
+
+## Current Status
+
+- Theme `3.6.1`, Core plugin `0.3.0`, database schema `1.3.0`
+- PHP syntax and offline domain/permission checks have passed
+- 🚧 Still in progress: live browser verification and full database-workflow verification against a running WordPress/MySQL stack are pending; this is a portfolio project, not a system in production use at a real gym
+
+## Roadmap
+
+1. Verify the full member lifecycle (join → pay → attend → renew) on a live WordPress + MySQL stack and fix what that surfaces.
+2. Add automated checks (PHP lint/tests) in CI.
+3. Payment-gateway integration for membership renewals.
+4. Reporting exports for attendance and revenue.
